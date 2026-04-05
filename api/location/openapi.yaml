@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: Spatial Data Platform - Location API
+  description: Location management API with Spatial features
+  version: 1.0.0
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: /api
+    description: Base API Path
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    BaseResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+        message:
+          type: string
+        error_code:
+          type: integer
+          format: int64
+
+    # Geometry:
+    #   type: object
+    #   required:
+    #     - type
+    #     - coordinates
+    #   properties:
+    #     type:
+    #       type: string
+    #       enum: [Point]
+    #     coordinates:
+    #       type: array
+    #       items:
+    #         type: number
+    #         oneOf:
+    #           - minimum: -180
+    #             maximum: 180
+    #             description: Longitude
+    #           - minimum: -90
+    #             maximum: 90
+    #             description: Latitude
+    #       minItems: 2
+    #       maxItems: 2
+    #       description: "[longitude, latitude]. Longitude must be between -180 and 180. Latitude must be between -90 and 90."
+
+    # LocationProperties:
+    #   type: object
+    #   required:
+    #     - name
+    #   properties:
+    #     name:
+    #       type: string
+    #     description:
+    #       type: string
+    #     categories:
+    #       type: string
+    #     created_at:
+    #       type: string
+    #       format: date-time
+    #     updated_at:
+    #       type: string
+    #       format: date-time
+
+    Location:
+      type: object
+      required:
+        - id
+        - name
+        - category
+        - lat
+        - lng
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+
+    CreateLocationRequest:
+      type: object
+      required:
+        - name
+        - category
+        - lat
+        - lng
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+
+    UpdateLocationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+
+    # Wrappers
+    LocationResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Location'
+
+    LocationListResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Location'
+
+paths:
+  /locations:
+    post:
+      summary: Create new location
+      tags:
+        - locations
+      operationId: CreateLocation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLocationRequest'
+      responses:
+        '201':
+          description: Location created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationResponse'
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+
+    get:
+      summary: Get all locations
+      tags:
+        - locations
+      operationId: GetLocations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of locations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationListResponse'
+        '401':
+          description: Unauthorized
+
+  /locations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get location by ID
+      tags:
+        - locations
+      operationId: GetLocationById
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Location details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationResponse'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Location not found
+
+    put:
+      summary: Update location
+      tags:
+        - locations
+      operationId: UpdateLocation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLocationRequest'
+      responses:
+        '200':
+          description: Location updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationResponse'
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized
+        '404':
+          description: Location not found
+
+    delete:
+      summary: Delete location
+      tags:
+        - locations
+      operationId: DeleteLocation
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Location deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Location not found

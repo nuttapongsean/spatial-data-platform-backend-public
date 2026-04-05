@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: Spatial Data Platform API
+  description: Main API Documentation Entry Point (Unified View)
+  version: 1.0.0
+servers:
+  - url: /api
+    description: Base API Path
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  # --- User Module ---
+  /users:
+    $ref: './user/openapi.yaml#/paths/~1users'
+  /users/{id}:
+    $ref: './user/openapi.yaml#/paths/~1users~1{id}'
+  /users/register:
+    $ref: './user/openapi.yaml#/paths/~1users~1register'
+
+  # --- Auth Module ---
+  /auth/login:
+    $ref: './auth/openapi.yaml#/paths/~1auth~1login'
+  /auth/reset-password:
+    $ref: './auth/openapi.yaml#/paths/~1auth~1reset-password'
+
+  # --- Location Module ---
+  /locations:
+    $ref: './location/openapi.yaml#/paths/~1locations'
+  /locations/{id}:
+    $ref: './location/openapi.yaml#/paths/~1locations~1{id}'
